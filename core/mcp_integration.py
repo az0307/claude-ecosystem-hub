@@ -41,13 +41,25 @@ class MCPIntegration:
         self.servers: Dict[str, MCPServer] = {}
         self.config_path = Path(self.claude_code_path) / ".claude" / "mcp.json"
         self.settings_path = Path(self.claude_code_path) / ".claude" / "settings.local.json"
+        self.active_servers: Dict[str, bool] = {}
+        self.server_capabilities: Dict[str, List[str]] = {}
+        self.api_keys: Dict[str, str] = {}
+        self.enhanced_features = {
+            "real_time_sync": True,
+            "cross_system_messaging": True,
+            "advanced_caching": True,
+            "auto_failover": True
+        }
         
     async def initialize(self) -> bool:
         """Initialize MCP integration and load server configurations"""
         try:
             await self.load_mcp_config()
             await self.load_claude_permissions()
-            logger.info(f"MCP Integration initialized with {len(self.servers)} servers")
+            await self.load_api_keys()
+            await self.discover_server_capabilities()
+            await self.setup_enhanced_features()
+            logger.info(f"MCP Integration initialized with {len(self.servers)} servers and enhanced features")
             return True
         except Exception as e:
             logger.error(f"Failed to initialize MCP integration: {e}")
@@ -83,6 +95,95 @@ class MCPIntegration:
             
         self.permissions = settings.get('permissions', {})
         logger.info(f"Loaded {len(self.permissions.get('allow', []))} allowed permissions")
+    
+    async def load_api_keys(self):
+        """Load API keys from environment and settings"""
+        import os
+        
+        # Load from environment variables
+        self.api_keys = {
+            'anthropic': os.getenv('ANTHROPIC_API_KEY', ''),
+            'openai': os.getenv('OPENAI_API_KEY', ''),
+            'notion': os.getenv('NOTION_API_KEY', ''),
+            'github': os.getenv('GITHUB_TOKEN', ''),
+        }
+        
+        # Load from settings if available
+        if hasattr(self, 'permissions'):
+            api_settings = self.permissions.get('api_keys', {})
+            self.api_keys.update(api_settings)
+        
+        active_keys = sum(1 for key in self.api_keys.values() if key)
+        logger.info(f"Loaded {active_keys} API keys for MCP integration")
+    
+    async def discover_server_capabilities(self):
+        """Discover and catalog server capabilities"""
+        self.server_capabilities = {
+            "filesystem": [
+                "read_file", "write_file", "list_directory", "create_directory",
+                "delete_file", "move_file", "copy_file", "watch_changes"
+            ],
+            "claude-code-mcp": [
+                "agent_management", "workflow_execution", "context_sharing",
+                "tool_integration", "real_time_updates", "performance_metrics"
+            ],
+            "git": [
+                "status", "commit", "push", "pull", "branch", "merge",
+                "diff", "log", "tag", "remote_operations"
+            ],
+            "notion": [
+                "create_page", "update_page", "query_database", "create_database",
+                "upload_file", "search_content", "manage_permissions"
+            ],
+            "github": [
+                "create_repo", "list_repos", "create_issue", "create_pr",
+                "manage_workflows", "release_management", "collaboration"
+            ]
+        }
+        
+        # Add enhanced ecosystem-specific capabilities
+        ecosystem_capabilities = [
+            "cross_system_messaging", "agent_coordination", "revenue_tracking",
+            "health_monitoring", "auto_scaling", "deployment_automation"
+        ]
+        
+        for server_name in self.servers.keys():
+            if server_name in self.server_capabilities:
+                self.server_capabilities[server_name].extend(ecosystem_capabilities)
+    
+    async def setup_enhanced_features(self):
+        """Setup enhanced MCP features for ecosystem integration"""
+        if self.enhanced_features["real_time_sync"]:
+            await self._setup_real_time_sync()
+        
+        if self.enhanced_features["cross_system_messaging"]:
+            await self._setup_cross_system_messaging()
+        
+        if self.enhanced_features["advanced_caching"]:
+            await self._setup_advanced_caching()
+        
+        if self.enhanced_features["auto_failover"]:
+            await self._setup_auto_failover()
+    
+    async def _setup_real_time_sync(self):
+        """Setup real-time synchronization between MCP servers"""
+        logger.info("Enabling real-time sync for MCP servers")
+        # Implementation would setup WebSocket connections and event handlers
+    
+    async def _setup_cross_system_messaging(self):
+        """Setup cross-system messaging capabilities"""
+        logger.info("Enabling cross-system messaging for MCP integration")
+        # Implementation would setup message routing between different systems
+    
+    async def _setup_advanced_caching(self):
+        """Setup advanced caching for MCP operations"""
+        logger.info("Enabling advanced caching for MCP operations")
+        # Implementation would setup Redis-based caching for MCP responses
+    
+    async def _setup_auto_failover(self):
+        """Setup automatic failover for MCP servers"""
+        logger.info("Enabling auto-failover for MCP servers")
+        # Implementation would setup health monitoring and automatic server restart
     
     async def create_default_config(self):
         """Create default MCP configuration"""

@@ -80,6 +80,22 @@ async def deployment_center(request: Request):
         "page_title": "Deployment Center"
     })
 
+@app.get("/mcp", response_class=HTMLResponse)
+async def mcp_integration(request: Request):
+    """MCP integration page"""
+    return templates.TemplateResponse("mcp-integration.html", {
+        "request": request,
+        "page_title": "MCP Integration"
+    })
+
+@app.get("/enterprise-scaling", response_class=HTMLResponse)
+async def enterprise_scaling(request: Request):
+    """Enterprise scaling page"""
+    return templates.TemplateResponse("enterprise-scaling.html", {
+        "request": request,
+        "page_title": "Enterprise Scaling"
+    })
+
 # API Endpoints for dashboard data
 @app.get("/api/ecosystem/status")
 async def get_ecosystem_status():

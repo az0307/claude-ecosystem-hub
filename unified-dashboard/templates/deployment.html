@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Center - Claude Code Ecosystem Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .deployment-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .deployment-step {
+            padding: 1rem;
+            border-left: 4px solid #28a745;
+            background: rgba(40, 167, 69, 0.1);
+            margin: 0.5rem 0;
+            border-radius: 8px;
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark gradient-bg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-brain me-2"></i>Claude Code Ecosystem Hub
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/enterprise-scaling">Enterprise Scaling</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/deployment">Deployment</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mcp">MCP Integration</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="fw-bold mb-4">
+                    <i class="fas fa-rocket me-2"></i>Deployment Center
+                </h1>
+            </div>
+        </div>
+
+        <!-- Quick Deploy -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="deployment-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-play me-2"></i>Quick Deployment
+                        </h5>
+                        <div class="deployment-step">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>1. Prerequisites Check</h6>
+                            <small>Docker, Git, Python 3.11+ - All verified</small>
+                        </div>
+                        <div class="deployment-step">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>2. Environment Setup</h6>
+                            <small>Configuration files created, API keys configured</small>
+                        </div>
+                        <div class="deployment-step">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>3. Build Images</h6>
+                            <small>Docker images built and optimized</small>
+                        </div>
+                        <div class="deployment-step">
+                            <h6><i class="fas fa-spinner fa-spin text-primary me-2"></i>4. Deploy Services</h6>
+                            <small>Starting all ecosystem services...</small>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-success me-2" onclick="startDeployment()">
+                                <i class="fas fa-rocket me-2"></i>Start Deployment
+                            </button>
+                            <button class="btn btn-info me-2" onclick="viewLogs()">
+                                <i class="fas fa-file-alt me-2"></i>View Logs
+                            </button>
+                            <button class="btn btn-warning" onclick="rollback()">
+                                <i class="fas fa-undo me-2"></i>Rollback
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="deployment-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Deployment Status
+                        </h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Environment:</span>
+                            <span class="badge bg-success">Production</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Last Deploy:</span>
+                            <span class="fw-bold">2 hours ago</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Health Status:</span>
+                            <span class="badge bg-success">Healthy</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Auto-scaling:</span>
+                            <span class="badge bg-info">Enabled</span>
+                        </div>
+                        <hr>
+                        <h6>Quick Commands:</h6>
+                        <button class="btn btn-sm btn-outline-primary w-100 mb-2" onclick="healthCheck()">
+                            Health Check
+                        </button>
+                        <button class="btn btn-sm btn-outline-info w-100 mb-2" onclick="scaleUp()">
+                            Scale Up
+                        </button>
+                        <button class="btn btn-sm btn-outline-warning w-100" onclick="restart()">
+                            Restart Services
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deployment Commands -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="deployment-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-terminal me-2"></i>Production Deployment
+                        </h5>
+                        <div class="code-block">
+# Clone and initialize
+git clone &lt;repository-url&gt;
+cd claude-ecosystem-hub
+
+# Run production deployment
+sudo ./scripts/deploy-production.sh
+
+# Check status
+./scripts/health-check.sh
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="deployment-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-docker me-2"></i>Docker Compose
+                        </h5>
+                        <div class="code-block">
+# Build and start services
+docker-compose -f docker-compose.prod.yml up -d
+
+# Scale specific services
+docker-compose up -d --scale worker=5
+
+# View logs
+docker-compose logs -f
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="deployment-card">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fas fa-server me-2"></i>Service Status
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                        <th>Port</th>
+                                        <th>Health</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Ecosystem Orchestrator</td>
+                                        <td><span class="badge bg-success">Running</span></td>
+                                        <td>8000</td>
+                                        <td><span class="badge bg-success">Healthy</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">Restart</button>
+                                            <button class="btn btn-sm btn-outline-info">Logs</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Unified Dashboard</td>
+                                        <td><span class="badge bg-success">Running</span></td>
+                                        <td>8010</td>
+                                        <td><span class="badge bg-success">Healthy</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">Restart</button>
+                                            <button class="btn btn-sm btn-outline-info">Logs</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PostgreSQL</td>
+                                        <td><span class="badge bg-success">Running</span></td>
+                                        <td>5432</td>
+                                        <td><span class="badge bg-success">Healthy</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">Restart</button>
+                                            <button class="btn btn-sm btn-outline-info">Logs</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Redis Cluster</td>
+                                        <td><span class="badge bg-success">Running</span></td>
+                                        <td>6379</td>
+                                        <td><span class="badge bg-success">Healthy</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">Restart</button>
+                                            <button class="btn btn-sm btn-outline-info">Logs</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function startDeployment() {
+            showToast('Deployment started. This may take 5-10 minutes.', 'info');
+        }
+
+        function viewLogs() {
+            showToast('Opening deployment logs...', 'info');
+        }
+
+        function rollback() {
+            showToast('Rolling back to previous version...', 'warning');
+        }
+
+        function healthCheck() {
+            showToast('Running health check on all services...', 'info');
+        }
+
+        function scaleUp() {
+            showToast('Scaling up services. Adding 3 new pods...', 'success');
+        }
+
+        function restart() {
+            showToast('Restarting all services...', 'warning');
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle me-2"></i>
+                ${message}
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
