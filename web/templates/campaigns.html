@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaigns - AutoBoros.ai</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #434343 0%, #000000 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .campaign-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(255, 255, 255, 0.95) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .campaign-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.15);
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .status-active { background: var(--success-gradient); color: white; }
+        .status-paused { background: var(--warning-gradient); color: white; }
+        .status-draft { background: linear-gradient(135deg, #6c757d 0%, #495057 100%); color: white; }
+        .status-completed { background: var(--info-gradient); color: white; }
+        
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 12px 24px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary { background: var(--primary-gradient); }
+        .btn-success { background: var(--success-gradient); }
+        .btn-info { background: var(--info-gradient); }
+        .btn-warning { background: var(--warning-gradient); }
+        
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .content-preview {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .platform-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .platform-youtube { background: #ff0000; color: white; }
+        .platform-tiktok { background: #000000; color: white; }
+        .platform-instagram { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); color: white; }
+        .platform-twitter { background: #1da1f2; color: white; }
+        .platform-linkedin { background: #0077b5; color: white; }
+        .platform-facebook { background: #1877f2; color: white; }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            fill: transparent;
+            stroke: #e9ecef;
+            stroke-width: 4;
+        }
+        
+        .progress-ring-progress {
+            fill: transparent;
+            stroke: url(#gradient);
+            stroke-width: 4;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 0 0 12px 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        
+        .nav-tabs {
+            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            border-radius: 12px 12px 0 0;
+            margin-right: 0.25rem;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 -4px 15px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark gradient-bg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-robot me-2"></i>AutoBoros.ai
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/workflows">Workflows</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/campaigns">Campaigns</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/monetization">Monetization</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button class="btn btn-outline-light me-2" data-bs-toggle="modal" data-bs-target="#newCampaignModal">
+                        <i class="fas fa-plus me-2"></i>New Campaign
+                    </button>
+                    <button class="btn btn-outline-light" onclick="refreshCampaigns()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- Metrics Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value" id="totalCampaigns">12</div>
+                    <div class="text-muted">Total Campaigns</div>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> +3 this week</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value" id="activeCampaigns">8</div>
+                    <div class="text-muted">Active Campaigns</div>
+                    <small class="text-info"><i class="fas fa-play"></i> Running now</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value" id="totalReach">2.4M</div>
+                    <div class="text-muted">Total Reach</div>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> +18% growth</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <div class="metric-value" id="conversionRate">12.8%</div>
+                    <div class="text-muted">Conversion Rate</div>
+                    <small class="text-warning"><i class="fas fa-chart-line"></i> Optimizing</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Tabs -->
+        <ul class="nav nav-tabs" id="campaignTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button">
+                    <i class="fas fa-play me-2"></i>Active Campaigns
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="content-tab" data-bs-toggle="tab" data-bs-target="#content" type="button">
+                    <i class="fas fa-video me-2"></i>Content Library
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" data-bs-target="#analytics" type="button">
+                    <i class="fas fa-chart-bar me-2"></i>Analytics
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button">
+                    <i class="fas fa-calendar me-2"></i>Schedule
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="campaignTabContent">
+            <!-- Active Campaigns Tab -->
+            <div class="tab-pane fade show active" id="active" role="tabpanel">
+                <div class="row" id="activeCampaignsContainer">
+                    <!-- Campaign cards will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Content Library Tab -->
+            <div class="tab-pane fade" id="content" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-video me-2"></i>Video Content</h5>
+                        <div class="list-group" id="videoContent">
+                            <!-- Video content items -->
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-image me-2"></i>Image Content</h5>
+                        <div class="list-group" id="imageContent">
+                            <!-- Image content items -->
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-file-text me-2"></i>Text Content</h5>
+                        <div class="list-group" id="textContent">
+                            <!-- Text content items -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div class="tab-pane fade" id="analytics" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5><i class="fas fa-chart-line me-2"></i>Performance Overview</h5>
+                                <canvas id="performanceChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5><i class="fas fa-pie-chart me-2"></i>Platform Distribution</h5>
+                                <canvas id="platformChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div class="tab-pane fade" id="schedule" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div id="campaignCalendar"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <h5><i class="fas fa-clock me-2"></i>Upcoming Posts</h5>
+                        <div id="upcomingPosts" class="list-group">
+                            <!-- Upcoming posts list -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Campaign Modal -->
+    <div class="modal fade" id="newCampaignModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header gradient-bg">
+                    <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Create New Campaign</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newCampaignForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Campaign Name</label>
+                                <input type="text" class="form-control" id="campaignName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Campaign Type</label>
+                                <select class="form-select" id="campaignType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="content">Content Marketing</option>
+                                    <option value="freelancer">Freelancer Outreach</option>
+                                    <option value="director">Director/Producer Campaign</option>
+                                    <option value="monetization">Monetization Drive</option>
+                                    <option value="brand">Brand Awareness</option>
+                                    <option value="conversion">Conversion Focused</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Target Platforms</label>
+                                <div class="platform-selection">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="youtube" value="youtube">
+                                        <label class="form-check-label" for="youtube">
+                                            <span class="platform-icon platform-youtube"><i class="fab fa-youtube"></i></span>
+                                            YouTube
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="tiktok" value="tiktok">
+                                        <label class="form-check-label" for="tiktok">
+                                            <span class="platform-icon platform-tiktok"><i class="fab fa-tiktok"></i></span>
+                                            TikTok
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" id="instagram" value="instagram">
+                                        <label class="form-check-label" for="instagram">
+                                            <span class="platform-icon platform-instagram"><i class="fab fa-instagram"></i></span>
+                                            Instagram
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Content Types</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="contentVideo" value="video">
+                                    <label class="form-check-label" for="contentVideo">
+                                        <i class="fas fa-video me-2"></i>Video Content (Free: OpenShot, DaVinci Resolve)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="contentImage" value="image">
+                                    <label class="form-check-label" for="contentImage">
+                                        <i class="fas fa-image me-2"></i>Image/Graphics (Free: GIMP, Canva)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="contentText" value="text">
+                                    <label class="form-check-label" for="contentText">
+                                        <i class="fas fa-file-text me-2"></i>Text Content (AI Generated)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="contentVoice" value="voice">
+                                    <label class="form-check-label" for="contentVoice">
+                                        <i class="fas fa-microphone me-2"></i>Voice/Audio (Free: Audacity, TTS)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <label class="form-label fw-bold">Campaign Description</label>
+                            <textarea class="form-control" id="campaignDescription" rows="3"></textarea>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Start Date</label>
+                                <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">End Date</label>
+                                <input type="date" class="form-control" id="endDate">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createCampaign()">
+                        <i class="fas fa-rocket me-2"></i>Launch Campaign
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let campaigns = [];
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCampaigns();
+            initializeCharts();
+        });
+        
+        async function loadCampaigns() {
+            try {
+                // Mock data for now - will connect to API later
+                campaigns = [
+                    {
+                        id: 1,
+                        name: "Freelancer Network Launch",
+                        type: "freelancer",
+                        status: "active",
+                        platforms: ["youtube", "linkedin", "twitter"],
+                        reach: "145K",
+                        engagement: "8.2%",
+                        budget: "$2,500",
+                        startDate: "2024-01-15",
+                        endDate: "2024-02-15",
+                        description: "Launch campaign targeting freelancers with video content and community building"
+                    },
+                    {
+                        id: 2,
+                        name: "Director Showcase Series",
+                        type: "director",
+                        status: "active",
+                        platforms: ["youtube", "instagram", "tiktok"],
+                        reach: "89K",
+                        engagement: "12.4%",
+                        budget: "$1,800",
+                        startDate: "2024-01-20",
+                        endDate: "2024-03-01",
+                        description: "Showcase directors and producers using free video editing tools"
+                    },
+                    {
+                        id: 3,
+                        name: "Open Source Content Tools",
+                        type: "content",
+                        status: "active",
+                        platforms: ["youtube", "twitter"],
+                        reach: "67K",
+                        engagement: "15.7%",
+                        budget: "$0",
+                        startDate: "2024-01-25",
+                        endDate: "2024-02-25",
+                        description: "Educational content about free and open source creative tools"
+                    }
+                ];
+                
+                renderCampaigns();
+                updateMetrics();
+            } catch (error) {
+                console.error('Error loading campaigns:', error);
+            }
+        }
+        
+        function renderCampaigns() {
+            const container = document.getElementById('activeCampaignsContainer');
+            
+            container.innerHTML = campaigns.map(campaign => `
+                <div class="col-md-6 col-lg-4">
+                    <div class="campaign-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold">${campaign.name}</h5>
+                                <span class="status-badge status-${campaign.status}">${campaign.status}</span>
+                            </div>
+                            <p class="text-muted small">${campaign.description}</p>
+                            
+                            <div class="content-preview">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-bullseye me-2 text-primary"></i>
+                                    <strong>Platforms:</strong>
+                                </div>
+                                <div class="platform-icons">
+                                    ${campaign.platforms.map(platform => `
+                                        <span class="platform-icon platform-${platform}">
+                                            <i class="fab fa-${platform}"></i>
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="row text-center mt-3">
+                                <div class="col-4">
+                                    <div class="fw-bold text-primary">${campaign.reach}</div>
+                                    <small class="text-muted">Reach</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fw-bold text-success">${campaign.engagement}</div>
+                                    <small class="text-muted">Engagement</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fw-bold text-info">${campaign.budget}</div>
+                                    <small class="text-muted">Budget</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2 mt-3">
+                                <button class="btn btn-primary btn-sm flex-fill" onclick="editCampaign(${campaign.id})">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </button>
+                                <button class="btn btn-info btn-sm flex-fill" onclick="viewAnalytics(${campaign.id})">
+                                    <i class="fas fa-chart-line me-1"></i>Analytics
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="pauseCampaign(${campaign.id})">
+                                    <i class="fas fa-pause"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateMetrics() {
+            document.getElementById('totalCampaigns').textContent = campaigns.length;
+            document.getElementById('activeCampaigns').textContent = campaigns.filter(c => c.status === 'active').length;
+            
+            // Calculate total reach
+            const totalReach = campaigns.reduce((sum, campaign) => {
+                const reach = parseFloat(campaign.reach.replace(/[KM]/, ''));
+                const multiplier = campaign.reach.includes('M') ? 1000000 : campaign.reach.includes('K') ? 1000 : 1;
+                return sum + (reach * multiplier);
+            }, 0);
+            
+            document.getElementById('totalReach').textContent = totalReach > 1000000 ? 
+                (totalReach / 1000000).toFixed(1) + 'M' : 
+                (totalReach / 1000).toFixed(0) + 'K';
+        }
+        
+        function createCampaign() {
+            const form = document.getElementById('newCampaignForm');
+            const formData = new FormData(form);
+            
+            const newCampaign = {
+                id: campaigns.length + 1,
+                name: document.getElementById('campaignName').value,
+                type: document.getElementById('campaignType').value,
+                status: 'draft',
+                platforms: Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).filter(v => ['youtube', 'tiktok', 'instagram', 'twitter', 'linkedin', 'facebook'].includes(v)),
+                reach: '0',
+                engagement: '0%',
+                budget: '$0',
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                description: document.getElementById('campaignDescription').value
+            };
+            
+            campaigns.push(newCampaign);
+            renderCampaigns();
+            updateMetrics();
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('newCampaignModal'));
+            modal.hide();
+            
+            // Reset form
+            form.reset();
+            
+            showToast('Campaign created successfully!', 'success');
+        }
+        
+        function initializeCharts() {
+            // Performance Chart
+            const performanceCtx = document.getElementById('performanceChart');
+            if (performanceCtx) {
+                new Chart(performanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Reach',
+                            data: [45000, 67000, 89000, 120000, 145000, 180000],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Engagement',
+                            data: [3200, 4800, 6100, 8200, 9500, 11200],
+                            borderColor: '#56ab2f',
+                            backgroundColor: 'rgba(86, 171, 47, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Platform Distribution Chart
+            const platformCtx = document.getElementById('platformChart');
+            if (platformCtx) {
+                new Chart(platformCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['YouTube', 'Instagram', 'TikTok', 'Twitter', 'LinkedIn'],
+                        datasets: [{
+                            data: [35, 25, 20, 12, 8],
+                            backgroundColor: [
+                                '#ff0000',
+                                '#e4405f',
+                                '#000000',
+                                '#1da1f2',
+                                '#0077b5'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        function editCampaign(id) {
+            // Implementation for editing campaign
+            showToast('Edit campaign feature coming soon!', 'info');
+        }
+        
+        function viewAnalytics(id) {
+            // Switch to analytics tab and filter by campaign
+            document.getElementById('analytics-tab').click();
+            showToast(`Viewing analytics for campaign ${id}`, 'info');
+        }
+        
+        function pauseCampaign(id) {
+            const campaign = campaigns.find(c => c.id === id);
+            if (campaign) {
+                campaign.status = campaign.status === 'active' ? 'paused' : 'active';
+                renderCampaigns();
+                updateMetrics();
+                showToast(`Campaign ${campaign.status === 'active' ? 'resumed' : 'paused'}`, 'success');
+            }
+        }
+        
+        function refreshCampaigns() {
+            loadCampaigns();
+            showToast('Campaigns refreshed', 'success');
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 250px;';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle me-2"></i>
+                ${message}
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+    </script>
+</body>
+</html>

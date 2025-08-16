@@ -1,0 +1,239 @@
+version: '3.8'
+
+services:
+  # AutoBoros.ai main application
+  autoboros-api:
+    build: 
+      context: .
+      dockerfile: deployment/Dockerfile
+    container_name: autoboros-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://autoboros:autoboros123@postgres:5432/autoboros
+      - REDIS_URL=redis://redis:6379/0
+      - LOG_LEVEL=INFO
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # PostgreSQL database
+  postgres:
+    image: postgres:15-alpine
+    container_name: autoboros-postgres
+    environment:
+      - POSTGRES_DB=autoboros
+      - POSTGRES_USER=autoboros
+      - POSTGRES_PASSWORD=autoboros123
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deployment/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autoboros -d autoboros"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for message bus and caching
+  redis:
+    image: redis:7-alpine
+    container_name: autoboros-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+      - ./deployment/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: autoboros-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deployment/nginx.conf:/etc/nginx/nginx.conf
+      - ./deployment/ssl:/etc/nginx/ssl
+      - ./web/static:/usr/share/nginx/html/static
+    depends_on:
+      - autoboros-api
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+  # Monitoring with Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: autoboros-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deployment/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+  # Grafana for visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: autoboros-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=autoboros123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./deployment/grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+  # Elasticsearch for logging
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: autoboros-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+  # Kibana for log visualization
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: autoboros-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+  # Worker processes for background tasks
+  autoboros-worker:
+    build: 
+      context: .
+      dockerfile: deployment/Dockerfile.worker
+    container_name: autoboros-worker
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://autoboros:autoboros123@postgres:5432/autoboros
+      - REDIS_URL=redis://redis:6379/0
+      - WORKER_TYPE=general
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+    deploy:
+      replicas: 2
+
+  # Content generation worker
+  content-worker:
+    build: 
+      context: .
+      dockerfile: deployment/Dockerfile.worker
+    container_name: autoboros-content-worker
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://autoboros:autoboros123@postgres:5432/autoboros
+      - REDIS_URL=redis://redis:6379/0
+      - WORKER_TYPE=content_generation
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+  # Revenue optimization worker
+  revenue-worker:
+    build: 
+      context: .
+      dockerfile: deployment/Dockerfile.worker
+    container_name: autoboros-revenue-worker
+    environment:
+      - ENVIRONMENT=production
+      - DATABASE_URL=postgresql://autoboros:autoboros123@postgres:5432/autoboros
+      - REDIS_URL=redis://redis:6379/0
+      - WORKER_TYPE=revenue_optimization
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - autoboros-network
+
+networks:
+  autoboros-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  elasticsearch_data:
+    driver: local

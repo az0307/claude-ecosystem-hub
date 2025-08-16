@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoBoros.ai - AI Business Orchestration Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --dark-gradient: linear-gradient(135deg, #434343 0%, #000000 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .status-healthy { background-color: #28a745; }
+        .status-warning { background-color: #ffc107; }
+        .status-error { background-color: #dc3545; }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-left: 4px solid #667eea;
+        }
+        
+        .agent-card {
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-left: 4px solid #28a745;
+        }
+        
+        .workflow-card {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-left: 4px solid #ffc107;
+        }
+        
+        .health-card {
+            background: linear-gradient(135deg, rgba(32, 201, 151, 0.1) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-left: 4px solid #20c997;
+        }
+        
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 12px 24px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary {
+            background: var(--primary-gradient);
+        }
+        
+        .btn-success {
+            background: var(--success-gradient);
+        }
+        
+        .btn-info {
+            background: var(--info-gradient);
+        }
+        
+        .btn-warning {
+            background: var(--warning-gradient);
+        }
+        
+        .btn-secondary {
+            background: var(--dark-gradient);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(255, 255, 255, 0.95) 100%);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .agent-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(240, 248, 255, 0.9) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .agent-item:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(255, 255, 255, 0.95) 100%);
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.1);
+        }
+        
+        .badge {
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .metric-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .metric-icon {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+        
+        .connection-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1040;
+        }
+        
+        .floating-action .btn {
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .activity-item {
+            border-left: 3px solid #667eea;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.02) 0%, rgba(255, 255, 255, 0.8) 100%);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .activity-time {
+            color: #6c757d;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark gradient-bg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-robot me-2"></i>AutoBoros.ai
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/workflows">Workflows</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/campaigns">Campaigns</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/api/docs" target="_blank">API</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </a>
+                    </li>
+                </ul>
+                <span class="navbar-text">
+                    <span class="status-indicator status-healthy"></span>
+                    <span id="system-status">System Online</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- System Overview -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="section-title"><i class="fas fa-tachometer-alt me-2 metric-icon"></i>System Overview</h2>
+            </div>
+        </div>
+        
+        <!-- Connection Status Alert -->
+        <div id="connection-status" class="alert alert-warning connection-status">
+            <i class="fas fa-wifi me-2"></i>Connection Issues Detected
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card metric-card card-hover">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle text-muted mb-2">Active Agents</h6>
+                                <h3 class="card-title mb-0 metric-number" id="active-agents">-</h3>
+                            </div>
+                            <div>
+                                <i class="fas fa-users fa-2x metric-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card card-hover">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle text-muted mb-2">Active Workflows</h6>
+                                <h3 class="card-title mb-0 metric-number" id="active-workflows">-</h3>
+                            </div>
+                            <div>
+                                <i class="fas fa-project-diagram fa-2x metric-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card card-hover">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle text-muted mb-2">Messages Today</h6>
+                                <h3 class="card-title mb-0 metric-number" id="messages-today">-</h3>
+                            </div>
+                            <div>
+                                <i class="fas fa-envelope fa-2x metric-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card metric-card card-hover">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-subtitle text-muted mb-2">System Uptime</h6>
+                                <h3 class="card-title mb-0 metric-number" id="system-uptime">-</h3>
+                            </div>
+                            <div>
+                                <i class="fas fa-clock fa-2x metric-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Agents Panel -->
+            <div class="col-md-6">
+                <div class="card agent-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-robot me-2"></i>Registered Agents
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="agents-list">
+                            <div class="text-center">
+                                <i class="fas fa-spinner fa-spin loading-spinner"></i> Loading agents...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflows Panel -->
+            <div class="col-md-6">
+                <div class="card workflow-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>Recent Activity
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="activity-feed">
+                            <div class="text-center">
+                                <i class="fas fa-spinner fa-spin loading-spinner"></i> Loading activity...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card health-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-heartbeat me-2"></i>System Health
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="health-status">
+                            <div class="text-center">
+                                <i class="fas fa-spinner fa-spin loading-spinner"></i> Checking system health...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating Action Button -->
+        <div class="floating-action">
+            <button class="btn btn-primary" onclick="refreshData()" title="Refresh Data">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-4 mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt me-2"></i>Quick Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <button class="btn btn-primary w-100 mb-2" onclick="createWorkflow()">
+                                    <i class="fas fa-plus me-2"></i>New Workflow
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-success w-100 mb-2" onclick="sendMessage()">
+                                    <i class="fas fa-paper-plane me-2"></i>Send Message
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-info w-100 mb-2" onclick="viewCampaigns()">
+                                    <i class="fas fa-bullhorn me-2"></i>View Campaigns
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/api/docs" target="_blank" class="btn btn-secondary w-100 mb-2">
+                                    <i class="fas fa-book me-2"></i>API Docs
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-refresh data every 10 seconds
+        let refreshInterval;
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshData();
+            refreshInterval = setInterval(refreshData, 10000);
+        });
+
+        async function refreshData() {
+            try {
+                await Promise.all([
+                    loadSystemStatus(),
+                    loadAgents(),
+                    loadHealth(),
+                    loadActivity()
+                ]);
+                updateTimestamp();
+                showConnectionStatus('success');
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+                showConnectionStatus('error');
+            }
+        }
+        
+        async function loadActivity() {
+            try {
+                const activityFeed = document.getElementById('activity-feed');
+                const activities = generateMockActivity();
+                
+                if (activities.length > 0) {
+                    activityFeed.innerHTML = activities.map(activity => `
+                        <div class="activity-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1 fw-bold">${activity.title}</h6>
+                                    <p class="mb-1 text-muted small">${activity.description}</p>
+                                    <small class="activity-time">
+                                        <i class="fas fa-clock me-1"></i>${activity.time}
+                                    </small>
+                                </div>
+                                <span class="badge bg-${activity.type === 'success' ? 'success' : activity.type === 'warning' ? 'warning' : 'info'} ms-2">
+                                    ${activity.status}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    activityFeed.innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent activity</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('activity-feed').innerHTML = '<p class="text-danger">Error loading activity</p>';
+            }
+        }
+        
+        function generateMockActivity() {
+            const now = new Date();
+            return [
+                {
+                    title: 'Agent Registration',
+                    description: 'content-creator agent successfully registered',
+                    time: formatTime(new Date(now - 2 * 60000)),
+                    type: 'success',
+                    status: 'Complete'
+                },
+                {
+                    title: 'Workflow Execution',
+                    description: 'Content campaign workflow initiated',
+                    time: formatTime(new Date(now - 5 * 60000)),
+                    type: 'info',
+                    status: 'Running'
+                },
+                {
+                    title: 'System Health Check',
+                    description: 'All systems operational',
+                    time: formatTime(new Date(now - 8 * 60000)),
+                    type: 'success',
+                    status: 'Healthy'
+                },
+                {
+                    title: 'Message Processing',
+                    description: 'Inter-agent communication active',
+                    time: formatTime(new Date(now - 12 * 60000)),
+                    type: 'info',
+                    status: 'Active'
+                }
+            ];
+        }
+        
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false 
+            });
+        }
+        
+        function showConnectionStatus(type) {
+            const statusDiv = document.getElementById('connection-status');
+            if (type === 'error') {
+                statusDiv.className = 'alert alert-danger connection-status';
+                statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Connection Issues Detected';
+                statusDiv.style.display = 'block';
+                setTimeout(() => statusDiv.style.display = 'none', 5000);
+            } else {
+                statusDiv.style.display = 'none';
+            }
+        }
+
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                // Update metrics
+                document.getElementById('active-agents').textContent = data.agents?.total || 0;
+                document.getElementById('active-workflows').textContent = data.orchestrator?.active_workflows || 0;
+                document.getElementById('messages-today').textContent = data.message_bus?.total_messages || 0;
+                
+                // Update uptime
+                if (data.system?.uptime_seconds) {
+                    const uptime = formatUptime(data.system.uptime_seconds);
+                    document.getElementById('system-uptime').textContent = uptime;
+                }
+            } catch (error) {
+                console.error('Error loading system status:', error);
+            }
+        }
+
+        async function loadAgents() {
+            try {
+                const response = await fetch('/api/agents');
+                const agents = await response.json();
+                
+                const agentsList = document.getElementById('agents-list');
+                if (agents && agents.length > 0) {
+                    agentsList.innerHTML = agents.map(agent => `
+                        <div class="agent-item mb-3 p-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="fas fa-robot fa-2x metric-icon"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1 fw-bold">${agent.name}</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-building me-1"></i>${agent.department || 'General'} • 
+                                            <i class="fas fa-user-tag me-1"></i>${agent.role || 'Worker'}
+                                        </small>
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-cog me-1"></i>
+                                            ${agent.capabilities ? agent.capabilities.slice(0, 2).join(', ') : 'Standard capabilities'}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge ${agent.status === 'active' ? 'bg-success' : 'bg-secondary'} mb-2">
+                                        ${agent.status || 'unknown'}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">ID: ${agent.id ? agent.id.substring(0, 8) + '...' : 'N/A'}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    agentsList.innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="fas fa-robot fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No agents registered</p>
+                            <button class="btn btn-outline-primary btn-sm" onclick="window.open('/api/docs#/agents', '_blank')">
+                                <i class="fas fa-plus me-1"></i>Register Agent
+                            </button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('agents-list').innerHTML = '<p class="text-danger">Error loading agents</p>';
+            }
+        }
+
+        async function loadHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const health = await response.json();
+                
+                const healthStatus = document.getElementById('health-status');
+                
+                if (health.healthy) {
+                    healthStatus.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            System is healthy and operational
+                        </div>
+                    `;
+                } else {
+                    healthStatus.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            System health issues detected
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('health-status').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times-circle me-2"></i>
+                        Unable to check system health
+                    </div>
+                `;
+            }
+        }
+
+        function formatUptime(seconds) {
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            
+            if (days > 0) return `${days}d ${hours}h`;
+            if (hours > 0) return `${hours}h ${minutes}m`;
+            return `${minutes}m`;
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            const timestamp = now.toLocaleTimeString();
+            document.title = `AutoBoros.ai - Last updated: ${timestamp}`;
+        }
+
+        // Quick action functions
+        function createWorkflow() {
+            alert('Workflow creation feature - redirect to API docs for now');
+            window.open('/api/docs#/workflows/create_workflow_api_workflows_create_post', '_blank');
+        }
+
+        function sendMessage() {
+            alert('Message sending feature - redirect to API docs for now');
+            window.open('/api/docs#/messages/send_message_api_messages_send_post', '_blank');
+        }
+
+        function viewCampaigns() {
+            alert('Campaign viewing feature - redirect to API docs for now');
+            window.open('/api/docs#/content/get_campaigns_api_campaigns_get', '_blank');
+        }
+
+        // Handle connection errors
+        window.addEventListener('unload', function() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        });
+    </script>
+</body>
+</html>
