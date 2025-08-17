@@ -96,6 +96,14 @@ async def enterprise_scaling(request: Request):
         "page_title": "Enterprise Scaling"
     })
 
+@app.get("/advanced-frontend", response_class=HTMLResponse)
+async def advanced_frontend(request: Request):
+    """Advanced frontend interface"""
+    return templates.TemplateResponse("advanced-frontend.html", {
+        "request": request,
+        "page_title": "Advanced Frontend"
+    })
+
 # API Endpoints for dashboard data
 @app.get("/api/ecosystem/status")
 async def get_ecosystem_status():

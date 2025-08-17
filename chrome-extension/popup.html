@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Ecosystem Hub</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <img src="icons/icon32.png" alt="Claude Code">
+                <h1>Claude Code Hub</h1>
+            </div>
+            <div class="status-indicator" id="statusIndicator">
+                <span class="status-dot connected"></span>
+                <span class="status-text">Connected</span>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-grid">
+                <button class="action-btn" id="deployBtn" data-action="deploy">
+                    <i class="icon-rocket"></i>
+                    <span>Deploy</span>
+                </button>
+                <button class="action-btn" id="agentsBtn" data-action="agents">
+                    <i class="icon-robot"></i>
+                    <span>Agents</span>
+                </button>
+                <button class="action-btn" id="analyticsBtn" data-action="analytics">
+                    <i class="icon-chart"></i>
+                    <span>Analytics</span>
+                </button>
+                <button class="action-btn" id="settingsBtn" data-action="settings">
+                    <i class="icon-cog"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Command Palette -->
+        <div class="command-section">
+            <h3>AI Command</h3>
+            <div class="command-input-container">
+                <input type="text" id="commandInput" placeholder="Type your command..." autocomplete="off">
+                <button id="executeBtn" class="execute-btn">
+                    <i class="icon-play"></i>
+                </button>
+                <button id="voiceBtn" class="voice-btn">
+                    <i class="icon-mic"></i>
+                </button>
+            </div>
+            <div class="suggestions" id="suggestions">
+                <div class="suggestion-item" data-command="create marketing campaign">
+                    <i class="icon-megaphone"></i>
+                    Create marketing campaign
+                </div>
+                <div class="suggestion-item" data-command="analyze website performance">
+                    <i class="icon-analytics"></i>
+                    Analyze website performance
+                </div>
+                <div class="suggestion-item" data-command="generate sales report">
+                    <i class="icon-report"></i>
+                    Generate sales report
+                </div>
+                <div class="suggestion-item" data-command="backup data">
+                    <i class="icon-database"></i>
+                    Backup data
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="status-section">
+            <h3>System Status</h3>
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">Active Agents</div>
+                    <div class="status-value" id="activeAgents">12</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Tasks Today</div>
+                    <div class="status-value" id="tasksToday">847</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Revenue</div>
+                    <div class="status-value" id="revenue">$12.8K</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Efficiency</div>
+                    <div class="status-value" id="efficiency">94.2%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section">
+            <h3>Recent Activity</h3>
+            <div class="activity-list" id="activityList">
+                <div class="activity-item">
+                    <div class="activity-icon success">
+                        <i class="icon-check"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Marketing campaign created</div>
+                        <div class="activity-time">2 minutes ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon info">
+                        <i class="icon-upload"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">System deployment started</div>
+                        <div class="activity-time">5 minutes ago</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon warning">
+                        <i class="icon-alert"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">Agent optimization needed</div>
+                        <div class="activity-time">8 minutes ago</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-links">
+                <button id="dashboardBtn" class="footer-link">
+                    <i class="icon-external"></i>
+                    Open Dashboard
+                </button>
+                <button id="docsBtn" class="footer-link">
+                    <i class="icon-book"></i>
+                    Documentation
+                </button>
+            </div>
+            <div class="version">v1.0.0</div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Executing command...</div>
+        </div>
+
+        <!-- Notification -->
+        <div class="notification" id="notification" style="display: none;">
+            <div class="notification-content">
+                <i class="notification-icon"></i>
+                <span class="notification-text"></span>
+            </div>
+            <button class="notification-close">×</button>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

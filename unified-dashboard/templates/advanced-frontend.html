@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Frontend - Claude Code Ecosystem Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            --info-gradient: linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .gradient-bg {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .advanced-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .advanced-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        
+        .command-palette {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            max-width: 90vw;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 80px rgba(0,0,0,0.2);
+            z-index: 9999;
+            display: none;
+        }
+        
+        .command-input {
+            border: none;
+            padding: 20px 30px;
+            font-size: 18px;
+            width: 100%;
+            border-radius: 20px 20px 0 0;
+            outline: none;
+        }
+        
+        .command-suggestions {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .suggestion-item {
+            padding: 15px 30px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .suggestion-item:hover, .suggestion-item.active {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        
+        .predictive-text {
+            position: relative;
+        }
+        
+        .predictive-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        
+        .widget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .interactive-widget {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .interactive-widget:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+        
+        .voice-control {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .voice-control:hover {
+            transform: scale(1.1);
+        }
+        
+        .voice-control.listening {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(102, 126, 234, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(102, 126, 234, 0); }
+        }
+        
+        .ai-assistant {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+        }
+        
+        .assistant-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1rem;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .assistant-chat {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        
+        .assistant-input {
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+        
+        .chat-message.user {
+            background: #e3f2fd;
+            margin-left: auto;
+        }
+        
+        .chat-message.assistant {
+            background: #f5f5f5;
+        }
+        
+        .smart-toolbar {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            background: white;
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .toolbar-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .toolbar-btn:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .contextual-menu {
+            position: absolute;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            padding: 0.5rem 0;
+            min-width: 200px;
+            display: none;
+            z-index: 9999;
+        }
+        
+        .contextual-menu-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .contextual-menu-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .progress-indicator {
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .notification-center {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 350px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 9998;
+        }
+        
+        .notification {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #007bff;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .dark-mode {
+            background: #1a1a1a;
+            color: white;
+        }
+        
+        .dark-mode .advanced-card,
+        .dark-mode .interactive-widget {
+            background: #2d2d2d;
+            color: white;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .shortcut-hint {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .shortcut-hint.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-moon"></i> Dark Mode
+    </button>
+
+    <!-- Smart Toolbar -->
+    <div class="smart-toolbar">
+        <button class="toolbar-btn" onclick="openCommandPalette()" title="Command Palette (Ctrl+K)">
+            <i class="fas fa-search"></i>
+        </button>
+        <button class="toolbar-btn" onclick="toggleAssistant()" title="AI Assistant">
+            <i class="fas fa-robot"></i>
+        </button>
+        <button class="toolbar-btn" onclick="exportData()" title="Export Data">
+            <i class="fas fa-download"></i>
+        </button>
+        <button class="toolbar-btn" onclick="shareWorkspace()" title="Share Workspace">
+            <i class="fas fa-share"></i>
+        </button>
+        <button class="toolbar-btn" onclick="openSettings()" title="Settings">
+            <i class="fas fa-cog"></i>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark gradient-bg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-brain me-2"></i>Claude Code Ecosystem Hub
+                <span class="badge bg-light text-dark ms-2">Advanced</span>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/advanced-frontend">Advanced Frontend</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agents">Agents</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/mcp">MCP Integration</a>
+                    </li>
+                </ul>
+                <div class="navbar-nav">
+                    <span class="navbar-text me-3">
+                        <i class="fas fa-wifi text-success me-1"></i>Connected
+                    </span>
+                    <button class="btn btn-outline-light btn-sm" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge bg-danger">3</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Command Palette -->
+    <div class="command-palette" id="commandPalette">
+        <input type="text" class="command-input" id="commandInput" placeholder="Type a command..." autocomplete="off">
+        <div class="command-suggestions" id="commandSuggestions">
+            <div class="suggestion-item active" data-command="create-agent">
+                <i class="fas fa-robot me-2"></i>
+                <strong>Create New Agent</strong>
+                <div class="text-muted small">Set up a new AI agent</div>
+            </div>
+            <div class="suggestion-item" data-command="deploy-system">
+                <i class="fas fa-rocket me-2"></i>
+                <strong>Deploy System</strong>
+                <div class="text-muted small">Deploy to production</div>
+            </div>
+            <div class="suggestion-item" data-command="analyze-performance">
+                <i class="fas fa-chart-line me-2"></i>
+                <strong>Analyze Performance</strong>
+                <div class="text-muted small">View system metrics</div>
+            </div>
+            <div class="suggestion-item" data-command="backup-data">
+                <i class="fas fa-database me-2"></i>
+                <strong>Backup Data</strong>
+                <div class="text-muted small">Create system backup</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="fw-bold mb-4">
+                    <i class="fas fa-magic me-2"></i>Advanced Frontend Interface
+                    <small class="text-muted fs-6">AI-Powered Business Automation</small>
+                </h1>
+                
+                <!-- Progress Indicator -->
+                <div class="progress-indicator">
+                    <div class="progress-bar" id="systemProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Widget Grid -->
+        <div class="widget-grid">
+            <!-- AI Agent Control -->
+            <div class="interactive-widget">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-robot text-primary me-2"></i>AI Agent Control
+                </h5>
+                <div class="predictive-text mb-3">
+                    <input type="text" class="form-control" id="agentCommand" placeholder="Enter agent command..." autocomplete="off">
+                    <div class="predictive-suggestions" id="agentSuggestions">
+                        <div class="suggestion-item">Create content marketing campaign</div>
+                        <div class="suggestion-item">Analyze customer feedback</div>
+                        <div class="suggestion-item">Generate sales report</div>
+                        <div class="suggestion-item">Optimize workflow automation</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mb-3">
+                    <button class="btn btn-primary btn-sm" onclick="executeAgentCommand()">
+                        <i class="fas fa-play me-1"></i>Execute
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="scheduleCommand()">
+                        <i class="fas fa-clock me-1"></i>Schedule
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="saveTemplate()">
+                        <i class="fas fa-save me-1"></i>Save Template
+                    </button>
+                </div>
+                <div class="small text-muted">
+                    <strong>Active Agents:</strong> 12 | <strong>Queue:</strong> 3 tasks
+                </div>
+            </div>
+
+            <!-- Real-time Analytics -->
+            <div class="interactive-widget">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-chart-line text-success me-2"></i>Real-time Analytics
+                </h5>
+                <canvas id="performanceChart" width="300" height="200"></canvas>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Revenue Today:</span>
+                        <span class="fw-bold text-success">$12,847</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tasks Completed:</span>
+                        <span class="fw-bold">847</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>System Efficiency:</span>
+                        <span class="fw-bold text-info">94.2%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MCP Integration Hub -->
+            <div class="interactive-widget">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-plug text-warning me-2"></i>MCP Integration Hub
+                </h5>
+                <div class="mb-3">
+                    <select class="form-select mb-2" id="mcpProvider">
+                        <option value="">Select MCP Provider</option>
+                        <option value="github">GitHub Integration</option>
+                        <option value="stripe">Stripe Payments</option>
+                        <option value="notion">Notion Workspace</option>
+                        <option value="zapier">Zapier Automation</option>
+                        <option value="twilio">Twilio Communications</option>
+                    </select>
+                    <button class="btn btn-primary w-100" onclick="connectMCP()">
+                        <i class="fas fa-link me-1"></i>Connect Integration
+                    </button>
+                </div>
+                <div class="small">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>Active Connections:</span>
+                        <span class="badge bg-success">8</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Last Sync:</span>
+                        <span class="text-muted">2 minutes ago</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Optimization -->
+            <div class="interactive-widget">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-dollar-sign text-success me-2"></i>Revenue Optimization
+                </h5>
+                <div class="mb-3">
+                    <div class="input-group mb-2">
+                        <span class="input-group-text">$</span>
+                        <input type="number" class="form-control" id="revenueTarget" placeholder="Monthly target">
+                    </div>
+                    <button class="btn btn-success w-100" onclick="optimizeRevenue()">
+                        <i class="fas fa-magic me-1"></i>AI Optimize
+                    </button>
+                </div>
+                <div class="small">
+                    <div class="text-success mb-1">
+                        <i class="fas fa-arrow-up me-1"></i>
+                        Revenue up 23% this month
+                    </div>
+                    <div class="text-muted">
+                        AI suggested 5 optimizations
+                    </div>
+                </div>
+            </div>
+
+            <!-- Voice Commands -->
+            <div class="interactive-widget">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-microphone text-info me-2"></i>Voice Commands
+                </h5>
+                <div class="text-center mb-3">
+                    <button class="btn btn-info btn-lg rounded-circle" id="voiceBtn" onclick="toggleVoiceRecognition()">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+                <div class="small text-center">
+                    <div id="voiceStatus" class="text-muted">Click to start voice recognition</div>
+                    <div class="mt-2">
+                        <strong>Try saying:</strong><br>
+                        "Show revenue dashboard"<br>
+                        "Create new agent"<br>
+                        "Deploy system"
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="interactive-widget">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary btn-sm" onclick="quickDeploy()">
+                        <i class="fas fa-rocket me-1"></i>Quick Deploy
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="generateReport()">
+                        <i class="fas fa-file-alt me-1"></i>Generate Report
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="syncData()">
+                        <i class="fas fa-sync me-1"></i>Sync All Data
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm" onclick="backupSystem()">
+                        <i class="fas fa-database me-1"></i>Backup System
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant -->
+    <div class="ai-assistant" id="aiAssistant">
+        <div class="assistant-header">
+            <div>
+                <i class="fas fa-robot me-2"></i>
+                <strong>AI Assistant</strong>
+            </div>
+            <button class="btn btn-sm btn-outline-light" onclick="toggleAssistant()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="assistant-chat" id="assistantChat">
+            <div class="chat-message assistant">
+                <i class="fas fa-robot me-2"></i>
+                Hello! I'm your AI assistant. How can I help you optimize your business automation today?
+            </div>
+        </div>
+        <div class="assistant-input">
+            <div class="input-group">
+                <input type="text" class="form-control" id="assistantInput" placeholder="Ask me anything...">
+                <button class="btn btn-primary" onclick="sendAssistantMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Control Button -->
+    <button class="voice-control" id="voiceControl" onclick="toggleVoiceRecognition()">
+        <i class="fas fa-microphone"></i>
+    </button>
+
+    <!-- Notification Center -->
+    <div class="notification-center" id="notificationCenter"></div>
+
+    <!-- Contextual Menu -->
+    <div class="contextual-menu" id="contextualMenu">
+        <div class="contextual-menu-item" onclick="copyToClipboard()">
+            <i class="fas fa-copy me-2"></i>Copy
+        </div>
+        <div class="contextual-menu-item" onclick="shareData()">
+            <i class="fas fa-share me-2"></i>Share
+        </div>
+        <div class="contextual-menu-item" onclick="exportData()">
+            <i class="fas fa-download me-2"></i>Export
+        </div>
+        <div class="contextual-menu-item" onclick="openInNewTab()">
+            <i class="fas fa-external-link-alt me-2"></i>Open in New Tab
+        </div>
+    </div>
+
+    <!-- Shortcut Hints -->
+    <div class="shortcut-hint" id="shortcutHint">
+        Press Ctrl+K for command palette
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+    <script>
+        // Global state
+        let isVoiceListening = false;
+        let isDarkMode = false;
+        let currentTheme = 'light';
+        let assistantVisible = false;
+        let notifications = [];
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeInterface();
+            setupKeyboardShortcuts();
+            startProgressAnimation();
+            loadUserPreferences();
+        });
+
+        function initializeInterface() {
+            // Setup predictive text
+            setupPredictiveText();
+            
+            // Initialize chart
+            initializeChart();
+            
+            // Setup contextual menus
+            setupContextualMenus();
+            
+            // Show welcome notification
+            showNotification('Welcome to Advanced Frontend!', 'success');
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+K for command palette
+                if (e.ctrlKey && e.key === 'k') {
+                    e.preventDefault();
+                    openCommandPalette();
+                }
+                
+                // Escape to close modals
+                if (e.key === 'Escape') {
+                    closeCommandPalette();
+                    hideContextualMenu();
+                }
+                
+                // Ctrl+/ for help
+                if (e.ctrlKey && e.key === '/') {
+                    e.preventDefault();
+                    showShortcutHints();
+                }
+            });
+        }
+
+        function setupPredictiveText() {
+            const inputs = document.querySelectorAll('.predictive-text input');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    showPredictiveSuggestions(this);
+                });
+                
+                input.addEventListener('focus', function() {
+                    showPredictiveSuggestions(this);
+                });
+                
+                input.addEventListener('blur', function() {
+                    setTimeout(() => hidePredictiveSuggestions(this), 200);
+                });
+            });
+        }
+
+        function showPredictiveSuggestions(input) {
+            const suggestions = input.parentElement.querySelector('.predictive-suggestions');
+            if (suggestions && input.value.length > 2) {
+                suggestions.style.display = 'block';
+            }
+        }
+
+        function hidePredictiveSuggestions(input) {
+            const suggestions = input.parentElement.querySelector('.predictive-suggestions');
+            if (suggestions) {
+                suggestions.style.display = 'none';
+            }
+        }
+
+        function openCommandPalette() {
+            document.getElementById('commandPalette').style.display = 'block';
+            document.getElementById('commandInput').focus();
+        }
+
+        function closeCommandPalette() {
+            document.getElementById('commandPalette').style.display = 'none';
+        }
+
+        function toggleAssistant() {
+            const assistant = document.getElementById('aiAssistant');
+            assistantVisible = !assistantVisible;
+            assistant.style.display = assistantVisible ? 'flex' : 'none';
+        }
+
+        function toggleVoiceRecognition() {
+            const voiceBtn = document.getElementById('voiceControl');
+            const voiceStatus = document.getElementById('voiceStatus');
+            
+            if (!isVoiceListening) {
+                isVoiceListening = true;
+                voiceBtn.classList.add('listening');
+                if (voiceStatus) voiceStatus.textContent = 'Listening...';
+                
+                // Simulate voice recognition (replace with actual implementation)
+                setTimeout(() => {
+                    isVoiceListening = false;
+                    voiceBtn.classList.remove('listening');
+                    if (voiceStatus) voiceStatus.textContent = 'Processing command...';
+                    
+                    setTimeout(() => {
+                        if (voiceStatus) voiceStatus.textContent = 'Command executed: "Show dashboard"';
+                        showNotification('Voice command executed successfully!', 'success');
+                    }, 1000);
+                }, 3000);
+            } else {
+                isVoiceListening = false;
+                voiceBtn.classList.remove('listening');
+                if (voiceStatus) voiceStatus.textContent = 'Click to start voice recognition';
+            }
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            
+            const themeBtn = document.querySelector('.theme-toggle');
+            themeBtn.innerHTML = isDarkMode ? 
+                '<i class="fas fa-sun"></i> Light Mode' : 
+                '<i class="fas fa-moon"></i> Dark Mode';
+            
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'info'}-circle me-2"></i>
+                        ${message}
+                    </div>
+                    <button class="btn btn-sm btn-link" onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('notificationCenter').appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function executeAgentCommand() {
+            const command = document.getElementById('agentCommand').value;
+            if (command) {
+                showNotification(`Executing: "${command}"`, 'info');
+                // Simulate command execution
+                setTimeout(() => {
+                    showNotification('Command completed successfully!', 'success');
+                }, 2000);
+            }
+        }
+
+        function connectMCP() {
+            const provider = document.getElementById('mcpProvider').value;
+            if (provider) {
+                showNotification(`Connecting to ${provider}...`, 'info');
+                setTimeout(() => {
+                    showNotification(`Successfully connected to ${provider}!`, 'success');
+                }, 1500);
+            }
+        }
+
+        function optimizeRevenue() {
+            showNotification('AI is analyzing revenue optimization opportunities...', 'info');
+            setTimeout(() => {
+                showNotification('Found 7 optimization opportunities! Revenue projected to increase by 15%.', 'success');
+            }, 3000);
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Performance',
+                        data: [85, 92, 88, 94, 91, 96, 89],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 80
+                        }
+                    }
+                }
+            });
+        }
+
+        function startProgressAnimation() {
+            const progressBar = document.getElementById('systemProgress');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                }
+                progressBar.style.width = progress + '%';
+            }, 500);
+        }
+
+        function setupContextualMenus() {
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                showContextualMenu(e.clientX, e.clientY);
+            });
+            
+            document.addEventListener('click', function() {
+                hideContextualMenu();
+            });
+        }
+
+        function showContextualMenu(x, y) {
+            const menu = document.getElementById('contextualMenu');
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            menu.style.display = 'block';
+        }
+
+        function hideContextualMenu() {
+            document.getElementById('contextualMenu').style.display = 'none';
+        }
+
+        function loadUserPreferences() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                toggleTheme();
+            }
+        }
+
+        function showShortcutHints() {
+            const hint = document.getElementById('shortcutHint');
+            hint.classList.add('show');
+            setTimeout(() => {
+                hint.classList.remove('show');
+            }, 3000);
+        }
+
+        // Quick action functions
+        function quickDeploy() {
+            showNotification('Starting quick deployment...', 'info');
+        }
+
+        function generateReport() {
+            showNotification('Generating comprehensive report...', 'info');
+        }
+
+        function syncData() {
+            showNotification('Syncing all data sources...', 'info');
+        }
+
+        function backupSystem() {
+            showNotification('Creating system backup...', 'info');
+        }
+
+        function sendAssistantMessage() {
+            const input = document.getElementById('assistantInput');
+            const chat = document.getElementById('assistantChat');
+            
+            if (input.value.trim()) {
+                // Add user message
+                const userMsg = document.createElement('div');
+                userMsg.className = 'chat-message user';
+                userMsg.innerHTML = `<i class="fas fa-user me-2"></i>${input.value}`;
+                chat.appendChild(userMsg);
+                
+                // Clear input
+                const userInput = input.value;
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const aiMsg = document.createElement('div');
+                    aiMsg.className = 'chat-message assistant';
+                    aiMsg.innerHTML = `<i class="fas fa-robot me-2"></i>I understand you want to "${userInput}". Let me help you with that right away!`;
+                    chat.appendChild(aiMsg);
+                    chat.scrollTop = chat.scrollHeight;
+                }, 1000);
+                
+                chat.scrollTop = chat.scrollHeight;
+            }
+        }
+
+        // Suggestion selection
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.suggestion-item')) {
+                const item = e.target.closest('.suggestion-item');
+                const command = item.dataset.command;
+                if (command) {
+                    executeCommand(command);
+                    closeCommandPalette();
+                }
+            }
+        });
+
+        function executeCommand(command) {
+            switch(command) {
+                case 'create-agent':
+                    showNotification('Opening agent creation wizard...', 'info');
+                    break;
+                case 'deploy-system':
+                    showNotification('Initiating system deployment...', 'info');
+                    break;
+                case 'analyze-performance':
+                    showNotification('Loading performance analytics...', 'info');
+                    break;
+                case 'backup-data':
+                    showNotification('Starting data backup...', 'info');
+                    break;
+                default:
+                    showNotification(`Executing command: ${command}`, 'info');
+            }
+        }
+
+        // Handle Enter key in assistant
+        document.getElementById('assistantInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendAssistantMessage();
+            }
+        });
+
+        // Placeholder functions for toolbar actions
+        function exportData() { showNotification('Exporting data...', 'info'); }
+        function shareWorkspace() { showNotification('Generating share link...', 'info'); }
+        function openSettings() { showNotification('Opening settings...', 'info'); }
+        function showNotifications() { showNotification('All notifications cleared!', 'success'); }
+        function saveTemplate() { showNotification('Template saved successfully!', 'success'); }
+        function scheduleCommand() { showNotification('Command scheduled for execution!', 'info'); }
+        function copyToClipboard() { showNotification('Copied to clipboard!', 'success'); }
+        function shareData() { showNotification('Share link generated!', 'info'); }
+        function openInNewTab() { window.open(window.location.href, '_blank'); }
+    </script>
+</body>
+</html>
