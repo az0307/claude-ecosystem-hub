@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: autoboros-config
+  namespace: autoboros
+data:
+  # Application Configuration
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  WORKERS: "4"
+  MAX_REQUESTS: "1000"
+  MAX_REQUESTS_JITTER: "100"
+  
+  # Database Configuration
+  POSTGRES_DB: "autoboros"
+  POSTGRES_USER: "autoboros"
+  
+  # Redis Configuration
+  REDIS_DB: "0"
+  
+  # Monitoring Configuration
+  ENABLE_METRICS: "true"
+  METRICS_PORT: "8000"
+  
+  # Security Configuration
+  CORS_ORIGINS: "https://autoboros.ai,https://app.autoboros.ai"
+  ALLOWED_HOSTS: "autoboros.ai,app.autoboros.ai,api.autoboros.ai"
+  
+  # Feature Flags
+  ENABLE_AI_FEATURES: "true"
+  ENABLE_ANALYTICS: "true"
+  ENABLE_EXPERIMENTAL_FEATURES: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: autoboros
+data:
+  nginx.conf: |
+    events {
+        worker_connections 1024;
+    }
+    
+    http {
+        upstream autoboros_backend {
+            server autoboros-api:8000;
+        }
+        
+        server {
+            listen 80;
+            server_name _;
+            
+            location / {
+                proxy_pass http://autoboros_backend;
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+            }
+            
+            location /health {
+                access_log off;
+                return 200 "healthy\n";
+                add_header Content-Type text/plain;
+            }
+        }
+    }

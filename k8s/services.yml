@@ -1,0 +1,120 @@
+# =============================================================================
+# PostgreSQL Service
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: autoboros
+  labels:
+    app: postgres
+spec:
+  selector:
+    app: postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+  type: ClusterIP
+
+---
+# =============================================================================
+# Redis Service
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+  namespace: autoboros
+  labels:
+    app: redis
+spec:
+  selector:
+    app: redis
+  ports:
+  - port: 6379
+    targetPort: 6379
+    protocol: TCP
+  type: ClusterIP
+
+---
+# =============================================================================
+# AutoBoros API Service
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoboros-api-service
+  namespace: autoboros
+  labels:
+    app: autoboros-api
+spec:
+  selector:
+    app: autoboros-api
+  ports:
+  - port: 80
+    targetPort: 8000
+    protocol: TCP
+  type: ClusterIP
+
+---
+# =============================================================================
+# Nginx Service (Load Balancer)
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+  namespace: autoboros
+  labels:
+    app: nginx
+spec:
+  selector:
+    app: nginx
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+  - port: 443
+    targetPort: 443
+    protocol: TCP
+  type: LoadBalancer
+  loadBalancerSourceRanges:
+    - 0.0.0.0/0
+
+---
+# =============================================================================
+# Monitoring Services
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-service
+  namespace: autoboros
+  labels:
+    app: prometheus
+spec:
+  selector:
+    app: prometheus
+  ports:
+  - port: 9090
+    targetPort: 9090
+    protocol: TCP
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-service
+  namespace: autoboros
+  labels:
+    app: grafana
+spec:
+  selector:
+    app: grafana
+  ports:
+  - port: 3000
+    targetPort: 3000
+    protocol: TCP
+  type: ClusterIP
