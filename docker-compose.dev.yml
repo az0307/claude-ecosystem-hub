@@ -1,0 +1,263 @@
+# AutoBoros.ai Development Docker Compose
+# Optimized for development with hot reload and debugging
+
+version: '3.9'
+
+services:
+  # =============================================================================
+  # Development API Service
+  # =============================================================================
+  autoboros-api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: autoboros/autoboros:dev
+    container_name: autoboros-api-dev
+    hostname: autoboros-api-dev
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+      - "5678:5678"  # Debug port
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql://autoboros:autoboros123@postgres-dev:5432/autoboros
+      - REDIS_URL=redis://redis-dev:6379/0
+      - LOG_LEVEL=DEBUG
+      - DEBUG=true
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - SECRET_KEY=dev-secret-key
+      - JWT_SECRET=dev-jwt-secret
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+    volumes:
+      - .:/app:rw
+      - ./logs:/app/logs:rw
+      - ./data:/app/data:rw
+      - /app/__pycache__
+      - /app/.pytest_cache
+    networks:
+      - autoboros-dev
+    command: >
+      sh -c "
+        pip install debugpy &&
+        python -m debugpy --listen 0.0.0.0:5678 --wait-for-client -m uvicorn web.app:app --host 0.0.0.0 --port 8000 --reload --log-level debug
+      "
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # =============================================================================
+  # Development Database
+  # =============================================================================
+  postgres-dev:
+    image: postgres:16-alpine
+    container_name: autoboros-postgres-dev
+    hostname: autoboros-postgres-dev
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=autoboros
+      - POSTGRES_USER=autoboros
+      - POSTGRES_PASSWORD=autoboros123
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --locale=C
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./deployment/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - autoboros-dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autoboros -d autoboros"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # =============================================================================
+  # Development Redis
+  # =============================================================================
+  redis-dev:
+    image: redis:7-alpine
+    container_name: autoboros-redis-dev
+    hostname: autoboros-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - autoboros-dev
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # =============================================================================
+  # Development Worker
+  # =============================================================================
+  autoboros-worker-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker.dev
+    image: autoboros/autoboros-worker:dev
+    container_name: autoboros-worker-dev
+    hostname: autoboros-worker-dev
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+      - "5679:5679"  # Debug port
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgresql://autoboros:autoboros123@postgres-dev:5432/autoboros
+      - REDIS_URL=redis://redis-dev:6379/0
+      - WORKER_TYPE=general
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - SECRET_KEY=dev-secret-key
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+      redis-dev:
+        condition: service_healthy
+    volumes:
+      - .:/app:rw
+      - ./logs:/app/logs:rw
+      - ./data:/app/data:rw
+      - /app/__pycache__
+      - /app/.pytest_cache
+    networks:
+      - autoboros-dev
+    command: >
+      sh -c "
+        pip install debugpy &&
+        python -m debugpy --listen 0.0.0.0:5679 --wait-for-client -m uvicorn core.worker:app --host 0.0.0.0 --port 8001 --reload --log-level debug
+      "
+
+  # =============================================================================
+  # Development Tools
+  # =============================================================================
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: autoboros-mailhog
+    hostname: autoboros-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - autoboros-dev
+
+  # =============================================================================
+  # Database Admin
+  # =============================================================================
+  adminer:
+    image: adminer:latest
+    container_name: autoboros-adminer
+    hostname: autoboros-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres-dev
+    depends_on:
+      - postgres-dev
+    networks:
+      - autoboros-dev
+
+  # =============================================================================
+  # Redis Admin
+  # =============================================================================
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: autoboros-redis-commander
+    hostname: autoboros-redis-commander
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOSTS=local:redis-dev:6379
+    depends_on:
+      - redis-dev
+    networks:
+      - autoboros-dev
+
+  # =============================================================================
+  # Monitoring (Development)
+  # =============================================================================
+  prometheus-dev:
+    image: prom/prometheus:v2.48.0
+    container_name: autoboros-prometheus-dev
+    hostname: autoboros-prometheus-dev
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./deployment/prometheus.dev.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_dev_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.enable-lifecycle'
+    networks:
+      - autoboros-dev
+
+  grafana-dev:
+    image: grafana/grafana:10.2.0
+    container_name: autoboros-grafana-dev
+    hostname: autoboros-grafana-dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=true
+      - GF_SECURITY_DISABLE_GRAVATAR=true
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+    volumes:
+      - grafana_dev_data:/var/lib/grafana
+      - ./deployment/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus-dev
+    networks:
+      - autoboros-dev
+
+networks:
+  autoboros-dev:
+    driver: bridge
+    name: autoboros-dev
+
+volumes:
+  postgres_dev_data:
+    driver: local
+    name: autoboros_postgres_dev_data
+  redis_dev_data:
+    driver: local
+    name: autoboros_redis_dev_data
+  prometheus_dev_data:
+    driver: local
+    name: autoboros_prometheus_dev_data
+  grafana_dev_data:
+    driver: local
+    name: autoboros_grafana_dev_data
