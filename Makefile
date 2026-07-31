@@ -1,218 +1,291 @@
 # AutoBoros.ai Makefile
-# Simplified commands for development and deployment
+# Comprehensive development and deployment commands
 
-.PHONY: help install dev prod test clean docker build deploy
+.PHONY: help build run test clean dev prod deploy k8s lint format security
 
+# =============================================================================
 # Default target
-help:
-	@echo "🤖 AutoBoros.ai - Available Commands"
-	@echo "=================================="
-	@echo "Development:"
-	@echo "  make install     - Install dependencies"
-	@echo "  make dev         - Start development server"
-	@echo "  make quick       - Quick start (interactive)"
-	@echo "  make web         - Start web server only"
-	@echo "  make system      - Start full system"
+# =============================================================================
+help: ## Show this help message
+	@echo "AutoBoros.ai - Available Commands:"
 	@echo ""
-	@echo "Production:"
-	@echo "  make prod        - Start production server"
-	@echo "  make docker      - Build and run with Docker"
-	@echo "  make deploy      - Deploy with docker-compose"
-	@echo ""
-	@echo "Maintenance:"
-	@echo "  make test        - Run tests"
-	@echo "  make lint        - Run code linting" 
-	@echo "  make clean       - Clean temporary files"
-	@echo "  make logs        - Show system logs"
-	@echo "  make health      - Check system health"
-	@echo ""
-	@echo "Database:"
-	@echo "  make db-init     - Initialize database"
-	@echo "  make db-migrate  - Run database migrations"
-	@echo "  make db-reset    - Reset database"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-# Development commands
-install:
-	@echo "📦 Installing dependencies..."
-	pip install --upgrade pip
-	pip install -r requirements.txt
-	@echo "✅ Dependencies installed"
+# =============================================================================
+# Development Commands
+# =============================================================================
+dev: ## Start development environment
+	@echo "🚀 Starting development environment..."
+	docker-compose -f docker-compose.dev.yml up --build -d
+	@echo "✅ Development environment started!"
+	@echo "📊 Services available at:"
+	@echo "  - API: http://localhost:8000"
+	@echo "  - Database Admin: http://localhost:8080"
+	@echo "  - Redis Admin: http://localhost:8081"
+	@echo "  - MailHog: http://localhost:8025"
+	@echo "  - Prometheus: http://localhost:9090"
+	@echo "  - Grafana: http://localhost:3000 (admin/admin123)"
 
-dev:
-	@echo "🔧 Starting development mode..."
-	python scripts/start_system.py
+dev-logs: ## Show development logs
+	docker-compose -f docker-compose.dev.yml logs -f
 
-quick:
-	@echo "🚀 Starting quick setup..."
-	python scripts/quick_start.py
+dev-stop: ## Stop development environment
+	@echo "🛑 Stopping development environment..."
+	docker-compose -f docker-compose.dev.yml down
+	@echo "✅ Development environment stopped!"
 
-web:
-	@echo "🌐 Starting web server only..."
-	python scripts/start_web.py
+dev-clean: ## Clean development environment
+	@echo "🧹 Cleaning development environment..."
+	docker-compose -f docker-compose.dev.yml down -v --remove-orphans
+	docker system prune -f
+	@echo "✅ Development environment cleaned!"
 
-system:
-	@echo "⚡ Starting full system..."
-	python scripts/start_system.py
+# =============================================================================
+# Production Commands
+# =============================================================================
+prod: ## Start production environment
+	@echo "🚀 Starting production environment..."
+	docker-compose up --build -d
+	@echo "✅ Production environment started!"
+	@echo "📊 Services available at:"
+	@echo "  - API: http://localhost:8000"
+	@echo "  - Prometheus: http://localhost:9090"
+	@echo "  - Grafana: http://localhost:3000"
 
-# Production commands
-prod:
-	@echo "🚀 Starting production mode..."
-	ENVIRONMENT=production python scripts/start_system.py
-
-docker:
-	@echo "🐳 Building and running with Docker..."
-	docker build -f deployment/Dockerfile -t autoboros-ai .
-	docker run -p 8000:8000 --env-file .env autoboros-ai
-
-deploy:
-	@echo "🚢 Deploying with docker-compose..."
-	docker-compose up -d
-	@echo "✅ Deployment complete"
-	@echo "🔗 Access: http://localhost"
-
-# Testing commands
-test:
-	@echo "🧪 Running tests..."
-	python -m pytest tests/ -v
-	@echo "✅ Tests completed"
-
-lint:
-	@echo "🔍 Running code linting..."
-	python -m flake8 --max-line-length=120 --ignore=E203,W503 .
-	python -m black --check --diff .
-	@echo "✅ Linting completed"
-
-format:
-	@echo "🎨 Formatting code..."
-	python -m black .
-	python -m isort .
-	@echo "✅ Code formatted"
-
-# Maintenance commands
-clean:
-	@echo "🧹 Cleaning temporary files..."
-	find . -type f -name "*.pyc" -delete
-	find . -type d -name "__pycache__" -exec rm -rf {} +
-	find . -type f -name "*.log" -delete
-	find . -type f -name ".coverage" -delete
-	find . -type d -name ".pytest_cache" -exec rm -rf {} +
-	find . -type d -name "*.egg-info" -exec rm -rf {} +
-	@echo "✅ Cleanup completed"
-
-logs:
-	@echo "📋 Showing recent logs..."
-	@if [ -f logs/startup.log ]; then tail -50 logs/startup.log; else echo "No startup logs found"; fi
-	@if [ -f logs/system.log ]; then tail -50 logs/system.log; else echo "No system logs found"; fi
-
-health:
-	@echo "🏥 Checking system health..."
-	@curl -s http://localhost:8000/api/health | python -m json.tool || echo "❌ System not responding"
-
-status:
-	@echo "📊 Getting system status..."
-	@curl -s http://localhost:8000/api/status | python -m json.tool || echo "❌ System not responding"
-
-# Database commands
-db-init:
-	@echo "🗄️  Initializing database..."
-	@if command -v psql >/dev/null 2>&1; then \
-		psql -h localhost -U autoboros -d autoboros -f deployment/init.sql; \
-	else \
-		echo "PostgreSQL client not found. Please install psql or run via Docker."; \
-	fi
-
-db-migrate:
-	@echo "🔄 Running database migrations..."
-	@echo "Database migrations would run here"
-
-db-reset:
-	@echo "⚠️  Resetting database..."
-	@read -p "Are you sure? This will delete all data (y/N): " confirm && [ "$$confirm" = "y" ]
-	@if command -v psql >/dev/null 2>&1; then \
-		psql -h localhost -U autoboros -d autoboros -c "DROP SCHEMA IF EXISTS autoboros CASCADE; CREATE SCHEMA autoboros;"; \
-		make db-init; \
-	else \
-		echo "PostgreSQL client not found."; \
-	fi
-
-# Docker development
-docker-dev:
-	@echo "🐳 Starting Docker development environment..."
-	docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
-
-docker-logs:
-	@echo "📋 Showing Docker logs..."
+prod-logs: ## Show production logs
 	docker-compose logs -f
 
-docker-stop:
-	@echo "🛑 Stopping Docker containers..."
+prod-stop: ## Stop production environment
+	@echo "🛑 Stopping production environment..."
 	docker-compose down
+	@echo "✅ Production environment stopped!"
 
-docker-clean:
-	@echo "🧹 Cleaning Docker resources..."
-	docker-compose down -v
+prod-clean: ## Clean production environment
+	@echo "🧹 Cleaning production environment..."
+	docker-compose down -v --remove-orphans
 	docker system prune -f
+	@echo "✅ Production environment cleaned!"
 
-# Monitoring commands
-monitor:
-	@echo "📈 Opening monitoring dashboards..."
-	@echo "Grafana: http://localhost:3000 (admin/autoboros123)"
-	@echo "Prometheus: http://localhost:9090"
-	@echo "Kibana: http://localhost:5601"
+# =============================================================================
+# Build Commands
+# =============================================================================
+build: ## Build all Docker images
+	@echo "🔨 Building Docker images..."
+	docker build -t autoboros/autoboros:latest .
+	docker build -t autoboros/autoboros-worker:latest -f Dockerfile.worker .
+	@echo "✅ Docker images built!"
 
-# Backup commands
-backup:
-	@echo "💾 Creating system backup..."
-	@mkdir -p backups
-	@tar -czf backups/autoboros-backup-$(shell date +%Y%m%d_%H%M%S).tar.gz \
-		--exclude='*.log' --exclude='__pycache__' --exclude='*.pyc' \
-		--exclude='.git' --exclude='backups' .
-	@echo "✅ Backup created in backups/"
+build-dev: ## Build development Docker images
+	@echo "🔨 Building development Docker images..."
+	docker build -t autoboros/autoboros:dev -f Dockerfile.dev .
+	docker build -t autoboros/autoboros-worker:dev -f Dockerfile.worker.dev .
+	@echo "✅ Development Docker images built!"
 
-# Security commands
-security-check:
+# =============================================================================
+# Testing Commands
+# =============================================================================
+test: ## Run tests
+	@echo "🧪 Running tests..."
+	python -m pytest tests/ -v --cov=. --cov-report=html --cov-report=term
+	@echo "✅ Tests completed!"
+
+test-unit: ## Run unit tests only
+	@echo "🧪 Running unit tests..."
+	python -m pytest tests/unit/ -v
+	@echo "✅ Unit tests completed!"
+
+test-integration: ## Run integration tests
+	@echo "🧪 Running integration tests..."
+	python -m pytest tests/integration/ -v
+	@echo "✅ Integration tests completed!"
+
+test-e2e: ## Run end-to-end tests
+	@echo "🧪 Running end-to-end tests..."
+	python -m pytest tests/e2e/ -v
+	@echo "✅ End-to-end tests completed!"
+
+# =============================================================================
+# Code Quality Commands
+# =============================================================================
+lint: ## Run linting
+	@echo "🔍 Running linting..."
+	flake8 .
+	black --check .
+	mypy .
+	@echo "✅ Linting completed!"
+
+format: ## Format code
+	@echo "🎨 Formatting code..."
+	black .
+	isort .
+	@echo "✅ Code formatted!"
+
+security: ## Run security checks
 	@echo "🔒 Running security checks..."
-	python -m safety check
-	python -m bandit -r . -x tests/
-	@echo "✅ Security checks completed"
+	bandit -r . -f json -o security-report.json
+	safety check --json --output safety-report.json
+	@echo "✅ Security checks completed!"
 
-# Performance commands
-benchmark:
-	@echo "⚡ Running performance benchmarks..."
-	@echo "Benchmark results would appear here"
+# =============================================================================
+# Docker Commands
+# =============================================================================
+docker-clean: ## Clean Docker system
+	@echo "🧹 Cleaning Docker system..."
+	docker system prune -af
+	docker volume prune -f
+	@echo "✅ Docker system cleaned!"
 
-# Setup commands for new installations
-setup:
-	@echo "🛠️  Setting up AutoBoros.ai..."
-	make install
-	@if [ ! -f .env ]; then cp .env.example .env; echo "📝 Created .env file"; fi
-	@mkdir -p logs data config web/static web/templates
-	@echo "✅ Setup completed"
-	@echo "💡 Run 'make quick' to start the system"
+docker-logs: ## Show Docker logs
+	docker-compose logs -f
 
-# Update commands
-update:
-	@echo "🔄 Updating AutoBoros.ai..."
-	git pull origin main
-	make install
-	@echo "✅ Update completed"
+docker-shell: ## Open shell in running container
+	docker-compose exec autoboros-api /bin/bash
 
-# Environment-specific commands
-env-dev:
-	@echo "ENVIRONMENT=development" > .env.local
-	@echo "DEBUG=true" >> .env.local
-	@echo "AUTO_RELOAD=true" >> .env.local
-	@echo "🔧 Development environment configured"
+# =============================================================================
+# Kubernetes Commands
+# =============================================================================
+k8s-deploy: ## Deploy to Kubernetes
+	@echo "🚀 Deploying to Kubernetes..."
+	kubectl apply -f k8s/namespace.yml
+	kubectl apply -f k8s/configmap.yml
+	kubectl apply -f k8s/secrets.yml
+	kubectl apply -f k8s/deployment.yml
+	kubectl apply -f k8s/services.yml
+	kubectl apply -f k8s/ingress.yml
+	kubectl apply -f k8s/hpa.yml
+	@echo "✅ Kubernetes deployment completed!"
 
-env-prod:
-	@echo "ENVIRONMENT=production" > .env.local
-	@echo "DEBUG=false" >> .env.local
-	@echo "WORKERS=4" >> .env.local
-	@echo "🚀 Production environment configured"
+k8s-delete: ## Delete Kubernetes deployment
+	@echo "🛑 Deleting Kubernetes deployment..."
+	kubectl delete -f k8s/
+	@echo "✅ Kubernetes deployment deleted!"
 
-# Quick shortcuts
-start: quick
-run: dev
-serve: web
-up: deploy
-down: docker-stop
+k8s-logs: ## Show Kubernetes logs
+	kubectl logs -f deployment/autoboros-api -n autoboros
+
+k8s-shell: ## Open shell in Kubernetes pod
+	kubectl exec -it deployment/autoboros-api -n autoboros -- /bin/bash
+
+k8s-status: ## Show Kubernetes status
+	@echo "📊 Kubernetes Status:"
+	kubectl get pods -n autoboros
+	kubectl get services -n autoboros
+	kubectl get ingress -n autoboros
+
+# =============================================================================
+# Database Commands
+# =============================================================================
+db-migrate: ## Run database migrations
+	@echo "🗄️ Running database migrations..."
+	docker-compose exec autoboros-api python -m alembic upgrade head
+	@echo "✅ Database migrations completed!"
+
+db-reset: ## Reset database
+	@echo "🗄️ Resetting database..."
+	docker-compose down -v
+	docker-compose up -d postgres
+	sleep 10
+	docker-compose exec postgres psql -U autoboros -d autoboros -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+	docker-compose up -d
+	@echo "✅ Database reset completed!"
+
+db-backup: ## Backup database
+	@echo "💾 Backing up database..."
+	docker-compose exec postgres pg_dump -U autoboros autoboros > backup_$(shell date +%Y%m%d_%H%M%S).sql
+	@echo "✅ Database backup completed!"
+
+# =============================================================================
+# Monitoring Commands
+# =============================================================================
+monitor: ## Start monitoring stack
+	@echo "📊 Starting monitoring stack..."
+	docker-compose up -d prometheus grafana
+	@echo "✅ Monitoring stack started!"
+	@echo "📊 Prometheus: http://localhost:9090"
+	@echo "📊 Grafana: http://localhost:3000 (admin/autoboros123)"
+
+monitor-logs: ## Show monitoring logs
+	docker-compose logs -f prometheus grafana
+
+# =============================================================================
+# Utility Commands
+# =============================================================================
+clean: ## Clean everything
+	@echo "🧹 Cleaning everything..."
+	docker-compose down -v --remove-orphans
+	docker system prune -af
+	docker volume prune -f
+	rm -rf logs/* data/* __pycache__ .pytest_cache .coverage htmlcov/
+	@echo "✅ Everything cleaned!"
+
+status: ## Show system status
+	@echo "📊 System Status:"
+	@echo "Docker containers:"
+	docker-compose ps
+	@echo ""
+	@echo "Docker images:"
+	docker images | grep autoboros
+	@echo ""
+	@echo "Disk usage:"
+	df -h
+
+logs: ## Show all logs
+	docker-compose logs -f
+
+shell: ## Open shell in main container
+	docker-compose exec autoboros-api /bin/bash
+
+# =============================================================================
+# CI/CD Commands
+# =============================================================================
+ci-test: ## Run CI tests
+	@echo "🧪 Running CI tests..."
+	python -m pytest tests/ -v --cov=. --cov-report=xml --cov-report=html
+	flake8 .
+	black --check .
+	mypy .
+	bandit -r . -f json
+	@echo "✅ CI tests completed!"
+
+ci-build: ## Build for CI
+	@echo "🔨 Building for CI..."
+	docker build -t autoboros/autoboros:ci .
+	docker build -t autoboros/autoboros-worker:ci -f Dockerfile.worker .
+	@echo "✅ CI build completed!"
+
+# =============================================================================
+# Documentation Commands
+# =============================================================================
+docs: ## Generate documentation
+	@echo "📚 Generating documentation..."
+	python -m pydoc -w .
+	@echo "✅ Documentation generated!"
+
+docs-serve: ## Serve documentation
+	@echo "📚 Serving documentation..."
+	python -m http.server 8080 --directory docs/
+	@echo "✅ Documentation served at http://localhost:8080"
+
+# =============================================================================
+# Environment Setup
+# =============================================================================
+setup: ## Initial setup
+	@echo "⚙️ Setting up AutoBoros.ai..."
+	@if [ ! -f .env ]; then \
+		cp .env.example .env; \
+		echo "📝 Created .env file from .env.example"; \
+	fi
+	@echo "📦 Installing dependencies..."
+	pip install -r requirements.txt
+	@echo "✅ Setup completed!"
+	@echo "📝 Please edit .env file with your configuration"
+
+# =============================================================================
+# Health Checks
+# =============================================================================
+health: ## Check system health
+	@echo "🏥 Checking system health..."
+	@curl -f http://localhost:8000/api/health || echo "❌ API not healthy"
+	@curl -f http://localhost:9090/-/healthy || echo "❌ Prometheus not healthy"
+	@curl -f http://localhost:3000/api/health || echo "❌ Grafana not healthy"
+	@echo "✅ Health check completed!"

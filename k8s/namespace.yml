@@ -1,0 +1,11 @@
+# AutoBoros.ai Kubernetes Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: autoboros
+  labels:
+    name: autoboros
+    app.kubernetes.io/name: autoboros
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/component: platform
+    app.kubernetes.io/part-of: autoboros-ecosystem

@@ -1,0 +1,213 @@
+# AutoBoros.ai Prometheus Alert Rules
+# Comprehensive alerting configuration
+
+groups:
+  # =============================================================================
+  # Application Health Alerts
+  # =============================================================================
+  - name: autoboros.health
+    rules:
+      - alert: AutoBorosAPIDown
+        expr: up{job="autoboros-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: autoboros-api
+        annotations:
+          summary: "AutoBoros API is down"
+          description: "AutoBoros API has been down for more than 1 minute"
+
+      - alert: AutoBorosAPIHighErrorRate
+        expr: rate(http_requests_total{job="autoboros-api",status=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: autoboros-api
+        annotations:
+          summary: "High error rate in AutoBoros API"
+          description: "Error rate is {{ $value }} errors per second"
+
+      - alert: AutoBorosAPIHighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="autoboros-api"}[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: autoboros-api
+        annotations:
+          summary: "High latency in AutoBoros API"
+          description: "95th percentile latency is {{ $value }} seconds"
+
+  # =============================================================================
+  # Worker Process Alerts
+  # =============================================================================
+  - name: autoboros.workers
+    rules:
+      - alert: AutoBorosWorkerDown
+        expr: up{job="autoboros-workers"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: autoboros-workers
+        annotations:
+          summary: "AutoBoros worker is down"
+          description: "Worker {{ $labels.instance }} has been down for more than 2 minutes"
+
+      - alert: AutoBorosWorkerHighMemoryUsage
+        expr: process_resident_memory_bytes{job="autoboros-workers"} > 1e9
+        for: 5m
+        labels:
+          severity: warning
+          service: autoboros-workers
+        annotations:
+          summary: "High memory usage in AutoBoros worker"
+          description: "Worker {{ $labels.instance }} is using {{ $value | humanize }} bytes of memory"
+
+      - alert: AutoBorosWorkerHighCPUUsage
+        expr: rate(process_cpu_seconds_total{job="autoboros-workers"}[5m]) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: autoboros-workers
+        annotations:
+          summary: "High CPU usage in AutoBoros worker"
+          description: "Worker {{ $labels.instance }} CPU usage is {{ $value | humanize }}"
+
+  # =============================================================================
+  # Database Alerts
+  # =============================================================================
+  - name: autoboros.database
+    rules:
+      - alert: PostgreSQLDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: postgres
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "PostgreSQL database has been down for more than 1 minute"
+
+      - alert: PostgreSQLHighConnections
+        expr: pg_stat_database_numbackends{job="postgres"} > 80
+        for: 2m
+        labels:
+          severity: warning
+          service: postgres
+        annotations:
+          summary: "High number of PostgreSQL connections"
+          description: "PostgreSQL has {{ $value }} active connections"
+
+      - alert: PostgreSQLSlowQueries
+        expr: rate(pg_stat_database_tup_returned{job="postgres"}[5m]) / rate(pg_stat_database_tup_fetched{job="postgres"}[5m]) < 0.1
+        for: 5m
+        labels:
+          severity: warning
+          service: postgres
+        annotations:
+          summary: "Slow queries detected in PostgreSQL"
+          description: "Query efficiency is {{ $value | humanize }}"
+
+  # =============================================================================
+  # Cache Alerts
+  # =============================================================================
+  - name: autoboros.cache
+    rules:
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis is down"
+          description: "Redis cache has been down for more than 1 minute"
+
+      - alert: RedisHighMemoryUsage
+        expr: redis_memory_used_bytes{job="redis"} / redis_memory_max_bytes{job="redis"} > 0.9
+        for: 2m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "High memory usage in Redis"
+          description: "Redis memory usage is {{ $value | humanizePercentage }}"
+
+      - alert: RedisHighKeyEviction
+        expr: rate(redis_evicted_keys_total{job="redis"}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          service: redis
+        annotations:
+          summary: "High key eviction rate in Redis"
+          description: "Redis is evicting {{ $value }} keys per second"
+
+  # =============================================================================
+  # Infrastructure Alerts
+  # =============================================================================
+  - name: autoboros.infrastructure
+    rules:
+      - alert: HighDiskUsage
+        expr: (node_filesystem_size_bytes - node_filesystem_free_bytes) / node_filesystem_size_bytes > 0.9
+        for: 5m
+        labels:
+          severity: critical
+          service: infrastructure
+        annotations:
+          summary: "High disk usage"
+          description: "Disk usage on {{ $labels.instance }} is {{ $value | humanizePercentage }}"
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: infrastructure
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage on {{ $labels.instance }} is {{ $value | humanizePercentage }}"
+
+      - alert: HighCPUUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: infrastructure
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage on {{ $labels.instance }} is {{ $value | humanizePercentage }}"
+
+  # =============================================================================
+  # Business Logic Alerts
+  # =============================================================================
+  - name: autoboros.business
+    rules:
+      - alert: LowRevenueGeneration
+        expr: rate(revenue_generated_total[1h]) < 100
+        for: 30m
+        labels:
+          severity: warning
+          service: revenue
+        annotations:
+          summary: "Low revenue generation"
+          description: "Revenue generation rate is {{ $value }} per hour"
+
+      - alert: HighContentGenerationFailure
+        expr: rate(content_generation_failures_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          service: content
+        annotations:
+          summary: "High content generation failure rate"
+          description: "Content generation failure rate is {{ $value }} per second"
+
+      - alert: TelegramBotErrors
+        expr: rate(telegram_bot_errors_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: telegram
+        annotations:
+          summary: "High Telegram bot error rate"
+          description: "Telegram bot error rate is {{ $value }} per second"

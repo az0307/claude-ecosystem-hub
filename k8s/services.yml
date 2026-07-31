@@ -1,0 +1,128 @@
+# AutoBoros.ai Kubernetes Services
+# Service definitions for all components
+
+---
+# PostgreSQL Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: autoboros
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/version: "16"
+    app.kubernetes.io/component: database
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgres
+  selector:
+    app.kubernetes.io/name: postgres
+
+---
+# Redis Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+  namespace: autoboros
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/version: "7.0"
+    app.kubernetes.io/component: cache
+spec:
+  type: ClusterIP
+  ports:
+  - port: 6379
+    targetPort: 6379
+    protocol: TCP
+    name: redis
+  selector:
+    app.kubernetes.io/name: redis
+
+---
+# AutoBoros API Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoboros-api-service
+  namespace: autoboros
+  labels:
+    app.kubernetes.io/name: autoboros-api
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+    name: http
+  selector:
+    app.kubernetes.io/name: autoboros-api
+
+---
+# AutoBoros Worker Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoboros-worker-service
+  namespace: autoboros
+  labels:
+    app.kubernetes.io/name: autoboros-worker
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/component: worker
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8001
+    targetPort: 8001
+    protocol: TCP
+    name: http
+  selector:
+    app.kubernetes.io/name: autoboros-worker
+
+---
+# Content Worker Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoboros-content-worker-service
+  namespace: autoboros
+  labels:
+    app.kubernetes.io/name: autoboros-content-worker
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/component: content-worker
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8001
+    targetPort: 8001
+    protocol: TCP
+    name: http
+  selector:
+    app.kubernetes.io/name: autoboros-content-worker
+
+---
+# Revenue Worker Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoboros-revenue-worker-service
+  namespace: autoboros
+  labels:
+    app.kubernetes.io/name: autoboros-revenue-worker
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/component: revenue-worker
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8001
+    targetPort: 8001
+    protocol: TCP
+    name: http
+  selector:
+    app.kubernetes.io/name: autoboros-revenue-worker

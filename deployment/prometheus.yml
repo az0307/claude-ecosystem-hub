@@ -1,0 +1,114 @@
+# Prometheus Configuration for AutoBoros.ai
+# Comprehensive monitoring setup
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'autoboros'
+    environment: 'production'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  - "rules/*.yml"
+
+# Scrape configuration
+scrape_configs:
+  # =============================================================================
+  # Prometheus self-monitoring
+  # =============================================================================
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 5s
+    metrics_path: /metrics
+
+  # =============================================================================
+  # AutoBoros API Service
+  # =============================================================================
+  - job_name: 'autoboros-api'
+    static_configs:
+      - targets: ['autoboros-api:8000']
+    scrape_interval: 10s
+    metrics_path: /metrics
+    scrape_timeout: 5s
+
+  # =============================================================================
+  # AutoBoros Workers
+  # =============================================================================
+  - job_name: 'autoboros-workers'
+    static_configs:
+      - targets: 
+        - 'autoboros-worker:8001'
+        - 'autoboros-content-worker:8001'
+        - 'autoboros-revenue-worker:8001'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # =============================================================================
+  # PostgreSQL Database
+  # =============================================================================
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # =============================================================================
+  # Redis Cache
+  # =============================================================================
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # =============================================================================
+  # Nginx Reverse Proxy
+  # =============================================================================
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx:80']
+    scrape_interval: 30s
+    metrics_path: /nginx_status
+
+  # =============================================================================
+  # Node Exporter (if available)
+  # =============================================================================
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 30s
+
+  # =============================================================================
+  # cAdvisor (if available)
+  # =============================================================================
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 30s
+
+  # =============================================================================
+  # Elasticsearch
+  # =============================================================================
+  - job_name: 'elasticsearch'
+    static_configs:
+      - targets: ['elasticsearch:9200']
+    scrape_interval: 30s
+    metrics_path: /_prometheus/metrics
+
+  # =============================================================================
+  # Grafana
+  # =============================================================================
+  - job_name: 'grafana'
+    static_configs:
+      - targets: ['grafana:3000']
+    scrape_interval: 30s
+    metrics_path: /metrics
